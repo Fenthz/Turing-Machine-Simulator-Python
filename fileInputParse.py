@@ -11,6 +11,9 @@ def parse_program(content: str) -> list:
             label, command = line.split(":", 1) #split the label from the command -> label : command
             label = label.strip()
 
+            if not command:
+                raise ValueError(f"Error: Command is empty @ label -> {label}")
+
             if label == "": #If an : exists, check if label is empty or not, if empty set to None in tuple
                 label = None
 
@@ -20,10 +23,10 @@ def parse_program(content: str) -> list:
 
         command = command.split() #Split the command into a list of words -> IF, _
         if not command:
-            continue
+            raise ValueError(f"Command is empty @ label -> {label}:")
 
         program.append((label, *command)) #tuple
 
     return program
 
-# print(parse_program(read_text_file()))
+print(parse_program(read_text_file()))

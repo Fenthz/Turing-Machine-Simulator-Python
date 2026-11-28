@@ -8,23 +8,24 @@ from commandList import execute_program
 
 def main():
 
-    #STEP 1: Read the text file
+    #Read the text file
     content = read_text_file()
 
     if not content.strip():
         print("Error: Program file is empty.")
         return
 
-    #STEP 2: Parse the text into tuples
+    #Parse the text into tuples
     program = parse_program(content)
 
     print("\nParsed Program:")
     print(program)
 
-    #STEP 3: Initialize the Turing tape
-    tape = ["1", "0", "_", "_", "_"]
+    #Initialize the Turing tape, and get the binary input from the user
+    tape_input = input("Enter binary input: ")
+    tape = list(tape_input)
 
-    #STEP 4: Execute the parsed program
+    #Execute the parsed program
     print("\nStarting Execution...")
     execute_program(program, tape)
 
