@@ -15,4 +15,4 @@ def read_text_file() -> str:
         print("File not found.")
         return ""
 
-read_text_file()
+# read_text_file()

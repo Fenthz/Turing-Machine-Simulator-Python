@@ -26,4 +26,4 @@ def parse_program(content: str) -> list:
 
     return program
 
-print(parse_program(read_text_file()))
+# print(parse_program(read_text_file()))

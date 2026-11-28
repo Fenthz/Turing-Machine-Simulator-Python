@@ -1,3 +1,6 @@
+#This file will compare the COMMANDS from the input, this does NOT parse,
+#it should ONLY execute the commands and (MAYBE) VERIFY the validity of commands.
+
 program = [
     ('start', 'IF', '0', 'GOTO', 'write'),
     (None, 'RIGHT'),
@@ -5,12 +8,10 @@ program = [
     (None, 'HALT')
 ]
 
-#This file will compare the COMMANDS from the input, this does NOT parse,
-#it should ONLY execute the commands and (MAYBE) VERIFY the validity of commands.
 def execute_program(program: list[tuple], tape: list) -> None:
 
-    tapePointerPosition = 0
-    position = 0        #THE POINTER IMPORTANTTTTTTTTTTT
+    tapePointerPosition = 0 #THE POINTER IMPORTANTTTTTTTTTTT
+    position = 0        
     is_halted = False   #Halt Checker
 
     labels = {} #Turns the list tuples made in fileInputParse.py into a dictionary, with the label as the key and the index of the tuple as the value. This allows for easy access to the index of a label when executing GOTO commands.
@@ -18,40 +19,77 @@ def execute_program(program: list[tuple], tape: list) -> None:
         if line[0] is not None:
             labels[line[0]] = index
 
-    match command_name:
-        case "RIGHT":
-            if tapePointerPosition >= len(sampleDict) - 1:
-                print("Error: End of tape reached")
-                return
-            tapePointerPosition += 1  #Updates and saves the pointer, TAPE
-            print(sampleDict[tapePointerPosition])  #Uses [ ] brackets
-            
-        case "LEFT": 
-            if tapePointerPosition == 0:
-                print("Error: Negative tape is not allowed")
-                return
-            tapePointerPosition -= 1  #Updates and saves the pointer
-            print(sampleDict[tapePointerPosition])
 
-        case "WRITE":
-            return
+#Command execution
+    while position < len(program) and not is_halted:
 
-        case "IF": #Check the value after IF, then call call GOTO, check label next to GOTO
-            return
+        line = program[position]
 
-        case "GOTO":
-            return
+        match line[1]:
 
-        case "HALT": #if command is HALT, set bool is_halted -> true, then halt everything, return also the number of steps
-            print("Program Halted")
-            is_halted = True
-            return 
+            case "RIGHT":
+                if tapePointerPosition >= len(tape) - 1:
+                    print("Error: End of tape reached")
+                    break
 
-#Testing the pointer persistence
-check_command_name("RIGHT")
-check_command_name("RIGHT") 
-check_command_name("LEFT") 
-print("Current Pointer Index:", tapePointerPosition)
-check_command_name("HALT")
-print(is_halted)
-print("END")
+                tapePointerPosition += 1
+                print(tape[tapePointerPosition])
+
+            case "LEFT":
+                if tapePointerPosition == 0:
+                    print("Error: Negative tape is not allowed")
+                    break
+
+                tapePointerPosition -= 1
+                print(tape[tapePointerPosition])
+
+            case "WRITE":
+                tape[tapePointerPosition] = line[2]
+
+            case "IF":
+
+                condition = line[2]    #label, condition, GOTO, destination
+                destination = line[4]  #[2] = condition, [4] = destination
+
+                if line[3] != "GOTO":
+                    print("Error: Expected GOTO after IF condition")
+                    break
+
+                match condition:
+                    case "0":
+                        if tape[tapePointerPosition] == "0":
+                            position = labels[destination]
+                            continue
+
+                    case "1":
+                        if tape[tapePointerPosition] == "1":
+                            position = labels[destination]
+                            continue
+
+                    case "_":
+                        if tape[tapePointerPosition] == "_":
+                            position = labels[destination]
+                            continue
+
+                    case _:
+                        print("Error: Invalid IF condition")
+                        break
+
+            case "GOTO":
+                destination = line[2]
+                position = labels[destination]
+                continue
+
+            case "HALT":
+                print("Program Halted")
+                is_halted = True
+                continue
+
+            case _:
+                print(f"Error: Unknown command '{line[1]}'")
+                break
+
+        position += 1
+
+    print("Final Tape:", tape)
+    print("Current Pointer Index:", tapePointerPosition)
