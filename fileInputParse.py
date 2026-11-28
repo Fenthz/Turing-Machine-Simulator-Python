@@ -9,7 +9,7 @@ def parse_program(content: str) -> list:
     for line in content.splitlines(): #Goes through each line, looks for a string before a ":", and then splits the line into a label and command. If there is no label, it sets the label to None. It then splits the command into a list of words and appends a tuple of (label, *command) to the program list.
         if not line.strip():
             continue
-        
+
         if ":" in line: #This block checks for :
             label, command = line.split(":", 1) #split the label from the command -> label : command
             label = label.strip()
@@ -37,7 +37,8 @@ def parse_program(content: str) -> list:
             pass
         else:
             raise ValueError(f"Unknown command: -> {commandName}" + " <- must be UPPERCASE or follow the valid commands.")
-            
+
+
     return program
 
 def checkBeforeExec(program: list):
