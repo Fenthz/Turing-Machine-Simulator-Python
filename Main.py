@@ -2,41 +2,55 @@
 #need a storage for the input commands that connects to the text-file commands (acts as an input to the text-file command) <-input 2
 
 from fileReader import read_text_file
-from fileInputParse import parse_program
-from fileInputParse import checkBeforeExec
+from fileInputParse import parse_program, checkBeforeExec
 from commandList import execute_program
+import sys
 
+content = read_text_file()
+if not content.strip():
+    print("Program file is missing or empty.")
+    sys.exit(1)
 
-def main():
+try:
+    program, line_numbers = parse_program(content)
+    checkBeforeExec(program, line_numbers)
+except ValueError as e:          # ProgramError is a ValueError, so this catches both
+    print(f"Validation error: {e}")
+    sys.exit(1)      
 
-    #Read the text file
-    content = read_text_file()
+tape_input = input("Enter initial tape (e.g. 0010): ").strip()
+tape = list(tape_input) if tape_input else ["_"]
+stepLimit = int(input("Enter stepLimit: ").strip())
 
-    if not content.strip():
-        print("Error: Program file is empty.")
-        return
+run_steps, reset, get_status = execute_program(program, tape, stepLimit)
 
-    #Parse the text into tuples
-    program = parse_program(content)
+while True:
+    choice = input("Press [s] Step, [r] Run, [x] Reset, [q] Quit: ").strip().lower()
+    print(50* "=")
+    status, is_halted, stepCount, stepLimit = get_status()
 
-    print("\nParsed Program:")
-    print(program)
+    if choice == "x":
+        reset()
 
-    #Check the program before execution
-    checkBeforeExec(program)
+    elif choice == "s":
+        if status in ("HALTED", "LIMIT REACHED", "ERROR") or is_halted:
+            print(f"Status is {status}. Reset first.")
+            continue
+        if stepCount >= stepLimit:
+            print("Status: LIMIT REACHED")
+            continue
+        # Execute 1 instruction using your existing match block
+        run_steps(max_steps=1)
 
-    #Initialize the Turing tape, and get the binary input from the user
-    tape_input = input("Enter binary input: ")
-    tape = list(tape_input)
+    elif choice == "r":
+        if status in ("HALTED", "LIMIT REACHED", "ERROR") or is_halted:
+            print(f"Status is {status}. Reset first.")
+            continue
+        # Execute until HALT, error, or stepLimit
+        run_steps(max_steps=None)
 
-    #Execute the parsed program
-    print("\nStarting Execution...")
-    execute_program(program, tape, 10000)
-
-
-if __name__ == "__main__":
-    main()
-
+    elif choice == "q":
+        break
 
 
 

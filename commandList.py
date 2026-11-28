@@ -8,10 +8,13 @@
 #     (None, 'HALT')
 # ]
 
-def execute_program(program: list[tuple], tape: list, stepLimit: int) -> None:
+def execute_program(program: list[tuple], tape: list, stepLimit: int):
     if isinstance(stepLimit, bool) or not isinstance(stepLimit, int) or stepLimit <= 0:
         raise ValueError(f"stepLimit must be a positive integer -> '{stepLimit}'")
 
+    initial_tape = list(tape)
+    tape = list(initial_tape)
+    
     tapePointerPosition = 0 #THE POINTER IMPORTANTTTTTTTTTTT
     position = 0        
     is_halted = False   #Halt Checker
@@ -23,122 +26,136 @@ def execute_program(program: list[tuple], tape: list, stepLimit: int) -> None:
         if line[0] is not None:
             labels[line[0]] = index
 
+    def reset():
+        nonlocal tape, tapePointerPosition, position, is_halted, stepCount, status
+        tape = list(initial_tape)
+        tapePointerPosition = 0
+        position = 0
+        is_halted = False
+        stepCount = 0
+        status = "RUNNING"
+        print(50* "=")
+        print("Reset complete.")
+        print("Initial Tape:", tape)
+        print("Current Pointer Index:", tapePointerPosition)
+        print("Total Steps:", stepCount)
+        print("Status:", status)
 
-#Command execution
-    while position < len(program) and not is_halted:
-        if stepCount >= stepLimit:
-            status = "LIMIT REACHED"
-            break
+    def run_steps(max_steps=None):
+        nonlocal tape, tapePointerPosition, position, is_halted, stepCount, status
+        steps_taken = 0
 
-        line = program[position]
+        #Command execution
+        while position < len(program) and not is_halted:
+            if max_steps is not None and steps_taken >= max_steps:
+                break
 
-        match line[1]:
+            if stepCount >= stepLimit:
+                status = "LIMIT REACHED"
+                break
 
-            case "RIGHT":
-                # if tapePointerPosition >= len(tape) - 1:
-                #     print("End of tape reached")
-                #     break
-                stepCount += 1
-                tapePointerPosition += 1
+            line = program[position]
 
-                # Expands the tape to the right up to 10000 cells
-                if tapePointerPosition >= len(tape) and len(tape) < 10000:
-                    tape.append("_")
+            match line[1]:
 
-                if tapePointerPosition >= len(tape):
-                    status = "ERROR"
-                    print("Final Tape:", tape)
-                    print("Current Pointer Index:", tapePointerPosition)
-                    print("Total Steps:", stepCount)
-                    print("Status:", status)
-                    raise IndexError("Tape expansion limit reached.")
+                case "RIGHT":
+                    # if tapePointerPosition >= len(tape) - 1:
+                    #     print("End of tape reached")
+                    #     break
+                    stepCount += 1 #since last reset
+                    steps_taken += 1 #during current session
+                    tapePointerPosition += 1
 
-                print(tape[tapePointerPosition])
-                
-            case "LEFT":
-                stepCount += 1
-                if tapePointerPosition == 0:
-                    print("Negative tape is not allowed")
-                    break
+                    # Expands the tape to the right up to 10000 cells
+                    if tapePointerPosition >= len(tape) and len(tape) < 10000:
+                        tape.append("_")
 
-                tapePointerPosition -= 1
-                print(tape[tapePointerPosition])
-
-            case "WRITE":
-                stepCount += 1
-                tape[tapePointerPosition] = line[2]
-
-            case "IF":
-                stepCount += 1
-                condition = line[2]    #label, condition, GOTO, destination label
-                destination = line[4]  #[2] = condition, [4] = destination label
-
-                if line[3] != "GOTO":
-                    status = "ERROR"
-                    print("Expected GOTO after IF condition")
-                    break
-
-                match condition:
-                    case "0":
-                        if tape[tapePointerPosition] == "0":
-                            position = labels[destination]
-                            continue
-
-                    case "1":
-                        if tape[tapePointerPosition] == "1":
-                            position = labels[destination]
-                            continue
-
-                    case "_":
-                        if tape[tapePointerPosition] == "_":
-                            position = labels[destination]
-                            continue
-
-                    case _:
-                        # The commented code below allows acceptance of any character next to the IF command
-                        # if tape[tapePointerPosition] == any: 
-                        #     position = labels[destination]
-                        #     continue
+                    if tapePointerPosition >= len(tape):
                         status = "ERROR"
-                        raise ValueError(f"Invalid IF condition -> '{condition}'") 
+                        print("Final Tape:", tape)
+                        print("Current Pointer Index:", tapePointerPosition)
+                        print("Total Steps:", stepCount)
+                        print("Status:", status)
+                        print("Error: Tape expansion limit reached.")
+                        return
+
+                    print(tape[tapePointerPosition])
                     
+                case "LEFT":
+                    stepCount += 1
+                    steps_taken += 1
+                    tapePointerPosition = max(0, tapePointerPosition - 1) #should never reach below 0
 
-            case "GOTO":
-                stepCount += 1
-                destination = line[2]
-                #Checks if the label exists during runtime...
-                if line[2] not in labels:
+                    tapePointerPosition -= 1
+                    print(tape[tapePointerPosition])
+
+                case "WRITE":
+                    stepCount += 1
+                    steps_taken += 1
+                    tape[tapePointerPosition] = line[2]
+
+                case "IF":
+                    stepCount += 1
+                    steps_taken += 1
+                    # (label, "IF", symbol, "GOTO", target)
+                    if tape[tapePointerPosition] == line[2]:   # exact, case-sensitive match
+                        position = labels[line[4]]
+                        continue                               # jump: skip position += 1
+                    #condition false: fall through to position += 1 (next instruction)
+                        
+                case "GOTO":
+                    stepCount += 1
+                    steps_taken += 1
+                    destination = line[2]
+                    #Checks if the label exists during runtime...
+                    if line[2] not in labels:
+                        status = "ERROR"
+                        print(f"Label not found -> '{destination}'")
+                        return
+                    position = labels[destination]
+                    continue
+
+                case "HALT":
+                    stepCount += 1
+                    steps_taken += 1
+                    print("Current Step:", stepCount)
+                    print("Program Halted")
+                    is_halted = True
+                    status = "HALTED"
+                    continue
+
+                case _: 
                     status = "ERROR"
-                    raise ValueError(f"Label not found -> '{destination}'")
-                position = labels[destination]
-                continue
+                    print(f"Unknown command -> '{line[1]}'")
+                    return
 
-            case "HALT":
-                stepCount += 1
-                print("Program Halted")
-                is_halted = True
-                status = "HALTED"
-                continue
+            position += 1
+            print("Current Step:", stepCount)
 
-            case _: 
+        if not is_halted and status == "RUNNING":
+            if position >= len(program):
                 status = "ERROR"
-                raise ValueError(f"Unknown command -> '{line[1]}'")
+            elif stepCount >= stepLimit:
+                status = "LIMIT REACHED"
 
-        position += 1
-        print("Current Step:", stepCount)
+        print("Final Tape:", tape)
+        print("Current Pointer Index:", tapePointerPosition)
+        print("Total Steps:", stepCount)
+        print("Status:", status)
 
-    if not is_halted and status == "RUNNING":
-        if position >= len(program):
-            status = "ERROR"
-        elif stepCount >= stepLimit:
-            status = "LIMIT REACHED"
+        if status == "LIMIT REACHED":
+            print("Execution stopped at stepLimit; this is a bounded cutoff, not proof of nonhalting.")
 
-    print("Final Tape:", tape)
+        if status == "ERROR" and position >= len(program) and not is_halted:
+            print("Program fell past the final instruction without executing HALT.")
+
+    def get_status():
+        return status, is_halted, stepCount, stepLimit
+
+    print(50* "=")
+    print("Initial Tape:", tape)
     print("Current Pointer Index:", tapePointerPosition)
     print("Total Steps:", stepCount)
+    print("Status:", status)
 
-    if status == "LIMIT REACHED":
-        print("Execution stopped at stepLimit; this is a bounded cutoff, not proof of nonhalting.")
-
-    if status == "ERROR" and position >= len(program) and not is_halted:
-        raise RuntimeError("Program fell past the final instruction without executing HALT.")
+    return run_steps, reset, get_status

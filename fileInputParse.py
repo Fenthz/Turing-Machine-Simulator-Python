@@ -1,82 +1,82 @@
 #ideally, this file takes the txt file from fileReader.py and then it gets parsed here
 #Afterwards, this sends the parsed commands to the commandList.py for execution
 #Avoid executing anything in this file
-from fileReader import read_text_file
+import re
 
-def parse_program(content: str) -> list:
+LABEL_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
+
+class ProgramError(ValueError):
+    """Validation error tied to a line in the .txt file."""
+    def __init__(self, line_no: int, message: str):
+        super().__init__(f"Line {line_no}: {message}")
+        self.line_no = line_no
+
+def parse_program(content: str) -> tuple[list[tuple], list[int]]:
     program = []
+    line_numbers = []
 
-    for line in content.splitlines(): #Goes through each line, looks for a string before a ":", and then splits the line into a label and command. If there is no label, it sets the label to None. It then splits the command into a list of words and appends a tuple of (label, *command) to the program list.
-        if not line.strip():
+    for line_no, raw in enumerate(content.splitlines(), start=1):
+        command = raw.split()
+        if not command:                 # blank line
             continue
 
-        if ":" in line: #This block checks for :
-            label, command = line.split(":", 1) #split the label from the command -> label : command
-            label = label.strip()
-
+        label = None
+        if command[0].endswith(":"):
+            label = command[0][:-1]
+            if not LABEL_RE.fullmatch(label):
+                raise ProgramError(line_no, f"malformed label '{label}' (must match [A-Za-z][A-Za-z0-9_]*)")
+            command = command[1:]
             if not command:
-                raise ValueError(f"Error: Command is empty @ label -> {label}")
+                raise ProgramError(line_no, f"label '{label}' has no instruction (label-only lines are invalid)")
 
-            if label == "": #If an : exists, check if label is empty or not, if empty set to None in tuple
-                label = None
+        program.append((label, *command))
+        line_numbers.append(line_no)
 
-        else:
-            label = None
-            command = line
+    if not program:
+        raise ValueError("Program is empty: no instructions found")
 
-        command = command.split() #Split the command into a list of words -> IF, _
-        if not command: # Error handling for LABEL only lines (e.g., "LABEL:")
-            raise ValueError(f"Command is empty @ label -> {label}:")
+    return program, line_numbers
 
-        program.append((label, *command)) #tuple
-
-    #This handles non-valid command names, and lowercase commands. Can check for lowercase first but for now its fine like this.
-    for storedCommand in program:
-        commandName =  storedCommand[1]
-        if commandName == "RIGHT" or commandName == "LEFT" or commandName == "IF" or commandName == "GOTO" or commandName == "HALT" or commandName == "WRITE":
-            pass
-        else:
-            raise ValueError(f"Unknown command: -> {commandName}" + " <- must be UPPERCASE or follow the valid commands.")
-
-
-    return program
-
-def checkBeforeExec(program: list):
-    
-    tempLabels = {} #Turns the list tuples made in fileInputParse.py into a dictionary, with the label as the key and the index of the tuple as the value. This allows for easy access to the index of a label when executing GOTO commands.
-    for index, line in enumerate(program): 
+def checkBeforeExec(program: list[tuple], line_numbers: list[int]) -> dict:
+    labels = {}
+    for i, line in enumerate(program):
         if line[0] is not None:
-            if line[0] in tempLabels:
-                raise ValueError(f"Duplicate labels not allowed -> '{line[0]}'")
-            tempLabels[line[0]] = index
+            if line[0] in labels:
+                first = line_numbers[labels[line[0]]]
+                raise ProgramError(line_numbers[i], f"duplicate label '{line[0]}' (first defined on line {first})")
+            labels[line[0]] = i
 
-    i = 0
-    while i < len(program): #Goes through each line of the program
-        line = program[i]
+    for i, line in enumerate(program):
+        n = line_numbers[i]               # source line for error messages
+        argCount = len(line) - 2          # line = (label, COMMAND, *args)
 
-        if len(line) > 5:  # Checks if the line exceeds allowed command amount.
-            raise ValueError(f"Invalid format, expected 5 or fewer elements -> {line}")
-        
         match line[1]:
+            case "RIGHT" | "LEFT" | "HALT":
+                if argCount != 0:
+                    raise ProgramError(n, f"{line[1]} takes no arguments, got {argCount}")
             case "WRITE":
+                if argCount != 1:
+                    raise ProgramError(n, f"WRITE expects 1 argument, got {argCount}")
                 if len(line[2]) != 1:
-                    raise ValueError(f"WRITE symbol must be a single character -> '{line[2]}'")
+                    raise ProgramError(n, f"WRITE symbol must be a single character -> '{line[2]}'")
             case "IF":
-                if line[4] not in tempLabels:
-                    raise ValueError(f"Label not found -> '{line[4]}'")
-                # if line[2] not in ["0", "1", "_"]:  #This disallowed any other non-binary or non-empty char from being inputted
-                #     raise ValueError(f"Invalid IF condition -> '{line[2]}'") #remember -> (label, COMMAND (IF), CONDITION, command, label)
-                if len(line[2]) != 1: #If symbol is more than 1, error
-                    raise ValueError(f"IF condition must be a single character -> '{line[2]}'")
+                if argCount != 3:
+                    raise ProgramError(n, f"IF expects: IF <symbol> GOTO <label>, got {argCount} argument(s)")
+                if len(line[2]) != 1:
+                    raise ProgramError(n, f"IF condition must be a single character -> '{line[2]}'")
+                if line[3] != "GOTO":
+                    raise ProgramError(n, f"expected GOTO after IF condition, got '{line[3]}'")
+                if line[4] not in labels:
+                    raise ProgramError(n, f"undefined label '{line[4]}'")
             case "GOTO":
-                if line[2] not in tempLabels:
-                    raise ValueError(f"Label not found -> '{line[2]}'")
+                if argCount != 1:
+                    raise ProgramError(n, f"GOTO expects 1 argument, got {argCount}")
+                if line[2] not in labels:
+                    raise ProgramError(n, f"undefined label '{line[2]}'")
             case _:
-                pass
+                raise ProgramError(n, f"unknown command '{line[1]}' (commands must be uppercase: RIGHT, LEFT, WRITE, IF, GOTO, HALT)")
 
-
-
-        i += 1
+    return labels
 
 
 
