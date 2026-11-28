@@ -27,14 +27,14 @@ def parse_program(content: str) -> list:
 
         program.append((label, *command)) #tuple
 
-    #This handles non-valid command names
+    #This handles non-valid command names, and lowercase commands. Can check for lowercase first but for now its fine like this.
     for storedCommand in program:
         commandName =  storedCommand[1]
         if commandName == "RIGHT" or commandName == "LEFT" or commandName == "IF" or commandName == "GOTO" or commandName == "HALT":
             pass
         else:
-            raise ValueError(f"Unknown command: -> {commandName}")
-
+            raise ValueError(f"Unknown command: -> {commandName}" + " <- must be UPPERCASE or follow the valid commands.")
+            
     return program
 
 # print(parse_program(read_text_file()))

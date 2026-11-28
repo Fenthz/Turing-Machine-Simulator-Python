@@ -1,5 +1,5 @@
 scan: IF _ GOTO append
-HELLO
+right
 GOTO scan
 append: WRITE 1
 HALT
