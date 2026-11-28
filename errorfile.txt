@@ -1,5 +1,6 @@
 scan: IF a GOTO write
 RIGHT
+
 GOTO scan
-write: WRITE 1111
+write: WRITE 1
 HALT

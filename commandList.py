@@ -33,6 +33,11 @@ def execute_program(program: list[tuple], tape: list) -> None:
                     break
 
                 tapePointerPosition += 1
+
+                #This expands the tape to the right, has a limit of 999
+                if tapePointerPosition >= len(tape) and len(tape) < 999: 
+                    tape.append("_")
+                
                 print(tape[tapePointerPosition])
 
             case "LEFT":
@@ -72,7 +77,11 @@ def execute_program(program: list[tuple], tape: list) -> None:
                             continue
 
                     case _:
-                        raise ValueError(f"Invalid IF condition -> '{condition}'")
+                        # The commented code below allows acceptance of any character next to the IF command
+                        # if tape[tapePointerPosition] == any: 
+                        #     position = labels[destination]
+                        #     continue
+                        raise ValueError(f"Invalid IF condition -> '{condition}'") 
 
             case "GOTO":
                 destination = line[2]

@@ -7,6 +7,9 @@ def parse_program(content: str) -> list:
     program = []
 
     for line in content.splitlines(): #Goes through each line, looks for a string before a ":", and then splits the line into a label and command. If there is no label, it sets the label to None. It then splits the command into a list of words and appends a tuple of (label, *command) to the program list.
+        if not line.strip():
+            continue
+        
         if ":" in line: #This block checks for :
             label, command = line.split(":", 1) #split the label from the command -> label : command
             label = label.strip()
@@ -49,6 +52,10 @@ def checkBeforeExec(program: list):
     i = 0
     while i < len(program): #Goes through each line of the program
         line = program[i]
+
+        if len(line) > 5:  # Checks if the line exceeds allowed command amount.
+            raise ValueError(f"Invalid format, expected 5 or fewer elements -> {line}")
+        
         match line[1]:
             case "WRITE":
                 if len(line[2]) != 1:
