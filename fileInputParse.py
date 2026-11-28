@@ -30,11 +30,34 @@ def parse_program(content: str) -> list:
     #This handles non-valid command names, and lowercase commands. Can check for lowercase first but for now its fine like this.
     for storedCommand in program:
         commandName =  storedCommand[1]
-        if commandName == "RIGHT" or commandName == "LEFT" or commandName == "IF" or commandName == "GOTO" or commandName == "HALT":
+        if commandName == "RIGHT" or commandName == "LEFT" or commandName == "IF" or commandName == "GOTO" or commandName == "HALT" or commandName == "WRITE":
             pass
         else:
             raise ValueError(f"Unknown command: -> {commandName}" + " <- must be UPPERCASE or follow the valid commands.")
             
     return program
+
+def checkBeforeExec(program: list):
+    
+    tempLabels = {} #Turns the list tuples made in fileInputParse.py into a dictionary, with the label as the key and the index of the tuple as the value. This allows for easy access to the index of a label when executing GOTO commands.
+    for index, line in enumerate(program): 
+        if line[0] is not None:
+            tempLabels[line[0]] = index
+
+    i = 0
+    while i < len(program): #Goes through each line of the program
+        line = program[i]
+        match line[1]:
+            case "IF":
+                if line[4] not in tempLabels:
+                    raise ValueError(f"Error: Label not found -> '{line[4]}'")
+            case "GOTO":
+                if line[2] not in tempLabels:
+                    raise ValueError(f"Error: Label not found -> '{line[2]}'")
+            case _:
+                pass
+        i += 1
+
+
 
 # print(parse_program(read_text_file()))

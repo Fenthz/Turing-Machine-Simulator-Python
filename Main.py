@@ -3,6 +3,7 @@
 
 from fileReader import read_text_file
 from fileInputParse import parse_program
+from fileInputParse import checkBeforeExec
 from commandList import execute_program
 
 
@@ -20,6 +21,9 @@ def main():
 
     print("\nParsed Program:")
     print(program)
+
+    #Check the program before execution
+    checkBeforeExec(program)
 
     #Initialize the Turing tape, and get the binary input from the user
     tape_input = input("Enter binary input: ")

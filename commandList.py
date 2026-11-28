@@ -48,8 +48,8 @@ def execute_program(program: list[tuple], tape: list) -> None:
 
             case "IF":
 
-                condition = line[2]    #label, condition, GOTO, destination
-                destination = line[4]  #[2] = condition, [4] = destination
+                condition = line[2]    #label, condition, GOTO, destination label
+                destination = line[4]  #[2] = condition, [4] = destination label
 
                 if line[3] != "GOTO":
                     print("Error: Expected GOTO after IF condition")
@@ -76,6 +76,9 @@ def execute_program(program: list[tuple], tape: list) -> None:
 
             case "GOTO":
                 destination = line[2]
+                #Checks if the label exists during runtime...
+                if line[2] not in labels:
+                    raise ValueError(f"Error: Label not found -> '{destination}'")
                 position = labels[destination]
                 continue
 
@@ -84,7 +87,7 @@ def execute_program(program: list[tuple], tape: list) -> None:
                 is_halted = True
                 continue
 
-            case _:
+            case _: 
                 raise ValueError(f"Error: Unknown command -> '{line[1]}'")
                 
         position += 1
