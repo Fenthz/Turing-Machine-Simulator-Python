@@ -3,3 +3,27 @@
 #Avoid executing anything in this file
 from fileReader import read_text_file
 
+def parse_program(content: str) -> list:
+    program = []
+
+    for line in content.splitlines(): #Goes through each line, looks for a string before a ":", and then splits the line into a label and command. If there is no label, it sets the label to None. It then splits the command into a list of words and appends a tuple of (label, *command) to the program list.
+        if ":" in line: #This block checks for :
+            label, command = line.split(":", 1) #split the label from the command -> label : command
+            label = label.strip()
+
+            if label == "": #If an : exists, check if label is empty or not, if empty set to None in tuple
+                label = None
+
+        else:
+            label = None
+            command = line
+
+        command = command.split() #Split the command into a list of words -> IF, _
+        if not command:
+            continue
+
+        program.append((label, *command)) #tuple
+
+    return program
+
+print(parse_program(read_text_file()))
