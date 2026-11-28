@@ -116,3 +116,6 @@ def execute_program(program: list[tuple], tape: list) -> None:
     print("Final Tape:", tape)
     print("Current Pointer Index:", tapePointerPosition)
     print("Total Steps:", stepCount)
+
+    if not is_halted:
+        raise RuntimeError("Program fell past the final instruction without executing HALT.")

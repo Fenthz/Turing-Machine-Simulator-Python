@@ -1,6 +1,3 @@
-scan: IF a GOTO write
+WRITE 1
 RIGHT
-
-GOTO scan
-write: WRITE 1
-HALT
+WRITE 0
