@@ -22,11 +22,19 @@ def parse_program(content: str) -> list:
             command = line
 
         command = command.split() #Split the command into a list of words -> IF, _
-        if not command:
+        if not command: # Error handling for LABEL only lines (e.g., "LABEL:")
             raise ValueError(f"Command is empty @ label -> {label}:")
 
         program.append((label, *command)) #tuple
 
+    #This handles non-valid command names
+    for storedCommand in program:
+        commandName =  storedCommand[1]
+        if commandName == "RIGHT" or commandName == "LEFT" or commandName == "IF" or commandName == "GOTO" or commandName == "HALT":
+            pass
+        else:
+            raise ValueError(f"Unknown command: -> {commandName}")
+
     return program
 
-print(parse_program(read_text_file()))
+# print(parse_program(read_text_file()))

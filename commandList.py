@@ -1,12 +1,12 @@
 #This file will compare the COMMANDS from the input, this does NOT parse,
 #it should ONLY execute the commands and (MAYBE) VERIFY the validity of commands.
 
-program = [
-    ('start', 'IF', '0', 'GOTO', 'write'),
-    (None, 'RIGHT'),
-    (None, 'WRITE', '1'),
-    (None, 'HALT')
-]
+# program = [
+#     ('start', 'IF', '0', 'GOTO', 'write'),
+#     (None, 'RIGHT'),
+#     (None, 'WRITE', '1'),
+#     (None, 'HALT')
+# ]
 
 def execute_program(program: list[tuple], tape: list) -> None:
 
@@ -72,8 +72,7 @@ def execute_program(program: list[tuple], tape: list) -> None:
                             continue
 
                     case _:
-                        print("Error: Invalid IF condition")
-                        break
+                        raise ValueError(f"Error: Invalid IF condition -> '{condition}'")
 
             case "GOTO":
                 destination = line[2]
@@ -86,9 +85,8 @@ def execute_program(program: list[tuple], tape: list) -> None:
                 continue
 
             case _:
-                print(f"Error: Unknown command '{line[1]}'")
-                break
-
+                raise ValueError(f"Error: Unknown command -> '{line[1]}'")
+                
         position += 1
 
     print("Final Tape:", tape)
