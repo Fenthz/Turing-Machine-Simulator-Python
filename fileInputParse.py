@@ -42,20 +42,32 @@ def checkBeforeExec(program: list):
     tempLabels = {} #Turns the list tuples made in fileInputParse.py into a dictionary, with the label as the key and the index of the tuple as the value. This allows for easy access to the index of a label when executing GOTO commands.
     for index, line in enumerate(program): 
         if line[0] is not None:
+            if line[0] in tempLabels:
+                raise ValueError(f"Duplicate labels not allowed -> '{line[0]}'")
             tempLabels[line[0]] = index
 
     i = 0
     while i < len(program): #Goes through each line of the program
         line = program[i]
         match line[1]:
+            case "WRITE":
+                if len(line[2]) != 1:
+                    raise ValueError(f"WRITE symbol must be a single character -> '{line[2]}'")
             case "IF":
                 if line[4] not in tempLabels:
-                    raise ValueError(f"Error: Label not found -> '{line[4]}'")
+                    raise ValueError(f"Label not found -> '{line[4]}'")
+                # if line[2] not in ["0", "1", "_"]:  #This disallowed any other non-binary or non-empty char from being inputted
+                #     raise ValueError(f"Invalid IF condition -> '{line[2]}'") #remember -> (label, COMMAND (IF), CONDITION, command, label)
+                if len(line[2]) != 1: #If symbol is more than 1, error
+                    raise ValueError(f"IF condition must be a single character -> '{line[2]}'")
             case "GOTO":
                 if line[2] not in tempLabels:
-                    raise ValueError(f"Error: Label not found -> '{line[2]}'")
+                    raise ValueError(f"Label not found -> '{line[2]}'")
             case _:
                 pass
+
+
+
         i += 1
 
 

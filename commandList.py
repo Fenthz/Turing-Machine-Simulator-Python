@@ -29,7 +29,7 @@ def execute_program(program: list[tuple], tape: list) -> None:
 
             case "RIGHT":
                 if tapePointerPosition >= len(tape) - 1:
-                    print("Error: End of tape reached")
+                    print("End of tape reached")
                     break
 
                 tapePointerPosition += 1
@@ -37,7 +37,7 @@ def execute_program(program: list[tuple], tape: list) -> None:
 
             case "LEFT":
                 if tapePointerPosition == 0:
-                    print("Error: Negative tape is not allowed")
+                    print("Negative tape is not allowed")
                     break
 
                 tapePointerPosition -= 1
@@ -52,7 +52,7 @@ def execute_program(program: list[tuple], tape: list) -> None:
                 destination = line[4]  #[2] = condition, [4] = destination label
 
                 if line[3] != "GOTO":
-                    print("Error: Expected GOTO after IF condition")
+                    print("Expected GOTO after IF condition")
                     break
 
                 match condition:
@@ -72,13 +72,13 @@ def execute_program(program: list[tuple], tape: list) -> None:
                             continue
 
                     case _:
-                        raise ValueError(f"Error: Invalid IF condition -> '{condition}'")
+                        raise ValueError(f"Invalid IF condition -> '{condition}'")
 
             case "GOTO":
                 destination = line[2]
                 #Checks if the label exists during runtime...
                 if line[2] not in labels:
-                    raise ValueError(f"Error: Label not found -> '{destination}'")
+                    raise ValueError(f"Label not found -> '{destination}'")
                 position = labels[destination]
                 continue
 
@@ -88,7 +88,7 @@ def execute_program(program: list[tuple], tape: list) -> None:
                 continue
 
             case _: 
-                raise ValueError(f"Error: Unknown command -> '{line[1]}'")
+                raise ValueError(f"Unknown command -> '{line[1]}'")
                 
         position += 1
 
