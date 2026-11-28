@@ -1,3 +1,2 @@
-WRITE 1
-RIGHT
-WRITE 0
+loop: WRITE 1
+GOTO loop

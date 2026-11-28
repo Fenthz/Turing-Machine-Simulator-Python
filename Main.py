@@ -31,7 +31,7 @@ def main():
 
     #Execute the parsed program
     print("\nStarting Execution...")
-    execute_program(program, tape)
+    execute_program(program, tape, 10000)
 
 
 if __name__ == "__main__":
