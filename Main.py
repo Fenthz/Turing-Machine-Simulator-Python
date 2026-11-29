@@ -4,7 +4,9 @@
 from fileReader import read_text_file
 from fileInputParse import parse_program, checkBeforeExec
 from commandList import execute_program
-import sys
+import sys, re
+
+DEFAULT_STEP_LIMIT = 10000
 
 content = read_text_file()
 if not content.strip():
@@ -18,9 +20,26 @@ except ValueError as e:          # ProgramError is a ValueError, so this catches
     print(f"Validation error: {e}")
     sys.exit(1)      
 
-tape_input = input("Enter initial tape (e.g. 0010): ").strip()
-tape = list(tape_input) if tape_input else ["_"]
-stepLimit = int(input("Enter stepLimit: ").strip())
+def ask_tape() -> list:
+    while True:
+        tape_input = input("Enter initial tape (e.g. 0010, just press Enter for empty): ")
+        if any(ch.isspace() for ch in tape_input):
+            print("Invalid tape: whitespace is not allowed (use _ for a blank cell).")
+            continue
+        return list(tape_input) if tape_input else ["_"]
+
+def ask_step_limit() -> int:
+    while True:
+        text = input(f"Enter step limit (just press Enter for {DEFAULT_STEP_LIMIT}): ").strip()
+        if text == "":
+            return DEFAULT_STEP_LIMIT
+        if not re.fullmatch(r"[0-9]+", text) or int(text) <= 0:
+            print("Invalid step limit: must be a positive integer (e.g. 10000).")
+            continue
+        return int(text)
+    
+tape = ask_tape()
+stepLimit = ask_step_limit()
 
 run_steps, reset, get_status = execute_program(program, tape, stepLimit)
 

@@ -26,6 +26,32 @@ def execute_program(program: list[tuple], tape: list, stepLimit: int):
         if line[0] is not None:
             labels[line[0]] = index
 
+    def describe_instruction():
+        if position >= len(program):
+            return "(none - past the final instruction)"
+        label, *rest = program[position]
+        text = " ".join(rest)
+        return f"{label}: {text}" if label else text
+
+    def show_config():
+        #Show every cell from 0 up to the last nonblank cell or the head,
+        #whichever is further right. This never hides a nonblank cell.
+        lastNonBlank = max((i for i, c in enumerate(tape) if c != "_"), default=-1)
+        end = max(lastNonBlank, tapePointerPosition)
+
+        print(50 * "=")
+        print("Tape:")
+        for i in range(end + 1):
+            marker = "->" if i == tapePointerPosition else "  "
+            print(f"{marker} [{i}] {tape[i]}")
+        print("Head index:", tapePointerPosition)
+        if status == "HALTED":
+            print("Terminal instruction:", describe_instruction())
+        else:
+            print("Next instruction:", describe_instruction())
+        print("Total steps:", stepCount)
+        print("Status:", status)
+    
     def reset():
         nonlocal tape, tapePointerPosition, position, is_halted, stepCount, status
         tape = list(initial_tape)
@@ -36,10 +62,7 @@ def execute_program(program: list[tuple], tape: list, stepLimit: int):
         status = "RUNNING"
         print(50* "=")
         print("Reset complete.")
-        print("Initial Tape:", tape)
-        print("Current Pointer Index:", tapePointerPosition)
-        print("Total Steps:", stepCount)
-        print("Status:", status)
+        show_config()
 
     def run_steps(max_steps=None):
         nonlocal tape, tapePointerPosition, position, is_halted, stepCount, status
@@ -66,28 +89,24 @@ def execute_program(program: list[tuple], tape: list, stepLimit: int):
                     steps_taken += 1 #during current session
                     tapePointerPosition += 1
 
-                    # Expands the tape to the right up to 10000 cells
+                    #Expands the tape to the right up to 10000 cells
                     if tapePointerPosition >= len(tape) and len(tape) < 10000:
                         tape.append("_")
 
-                    if tapePointerPosition >= len(tape):
-                        status = "ERROR"
-                        print("Final Tape:", tape)
-                        print("Current Pointer Index:", tapePointerPosition)
-                        print("Total Steps:", stepCount)
-                        print("Status:", status)
-                        print("Error: Tape expansion limit reached.")
-                        return
-
-                    print(tape[tapePointerPosition])
+                    #Not relevant
+                    # if tapePointerPosition >= len(tape):
+                    #     status = "ERROR"
+                    #     print("Final Tape:", tape)
+                    #     print("Current Pointer Index:", tapePointerPosition)
+                    #     print("Total Steps:", stepCount)
+                    #     print("Status:", status)
+                    #     print("Error: Tape expansion limit reached.")
+                    #     return
                     
                 case "LEFT":
                     stepCount += 1
                     steps_taken += 1
                     tapePointerPosition = max(0, tapePointerPosition - 1) #should never reach below 0
-
-                    tapePointerPosition -= 1
-                    print(tape[tapePointerPosition])
 
                 case "WRITE":
                     stepCount += 1
@@ -106,31 +125,23 @@ def execute_program(program: list[tuple], tape: list, stepLimit: int):
                 case "GOTO":
                     stepCount += 1
                     steps_taken += 1
-                    destination = line[2]
-                    #Checks if the label exists during runtime...
-                    if line[2] not in labels:
-                        status = "ERROR"
-                        print(f"Label not found -> '{destination}'")
-                        return
-                    position = labels[destination]
+                    position = labels[line[2]]
                     continue
 
                 case "HALT":
                     stepCount += 1
                     steps_taken += 1
-                    print("Current Step:", stepCount)
-                    print("Program Halted")
                     is_halted = True
                     status = "HALTED"
-                    continue
+                    break
+
 
                 case _: 
                     status = "ERROR"
                     print(f"Unknown command -> '{line[1]}'")
-                    return
+                    break
 
             position += 1
-            print("Current Step:", stepCount)
 
         if not is_halted and status == "RUNNING":
             if position >= len(program):
@@ -138,24 +149,16 @@ def execute_program(program: list[tuple], tape: list, stepLimit: int):
             elif stepCount >= stepLimit:
                 status = "LIMIT REACHED"
 
-        print("Final Tape:", tape)
-        print("Current Pointer Index:", tapePointerPosition)
-        print("Total Steps:", stepCount)
-        print("Status:", status)
+        show_config()
 
         if status == "LIMIT REACHED":
             print("Execution stopped at stepLimit; this is a bounded cutoff, not proof of nonhalting.")
 
-        if status == "ERROR" and position >= len(program) and not is_halted:
+        if status == "ERROR" and position >= len(program):
             print("Program fell past the final instruction without executing HALT.")
 
     def get_status():
         return status, is_halted, stepCount, stepLimit
 
-    print(50* "=")
-    print("Initial Tape:", tape)
-    print("Current Pointer Index:", tapePointerPosition)
-    print("Total Steps:", stepCount)
-    print("Status:", status)
-
+    show_config()
     return run_steps, reset, get_status

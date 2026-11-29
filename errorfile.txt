@@ -1,12 +1,2 @@
-start: IF 1 GOTO skip
-WRITE 0
-
-
-skip: RIGHT
-IF 0 GOTO back
-WRITE 1
-GOTO done
-back: WRITE 1
-LEFT
-GOTO start
-done: HALT
+IF "0" GOTO end
+end: HALT
