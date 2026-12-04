@@ -16,7 +16,7 @@ if not content.strip():
 try:
     program, line_numbers = parse_program(content)
     checkBeforeExec(program, line_numbers)
-except ValueError as e:          # ProgramError is a ValueError, so this catches both
+except ValueError as e:          #ProgramError is a ValueError, so this catches both
     print(f"Validation error: {e}")
     sys.exit(1)      
 

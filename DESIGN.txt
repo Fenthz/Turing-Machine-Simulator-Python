@@ -1,0 +1,49 @@
+DESIGN EXPLANATION
+==================
+
+MACHINE STATE
+  The whole machine is a small set of values that Reset can restore:
+    tape        sequence of one-character symbols; cells never written are
+                treated as blank '_' (the tape is extended to the right on
+                demand, so reading or moving past the input never fails)
+    head        integer cell index, starts at 0, never below 0
+    pc          index of the next instruction in the parsed program
+    steps       number of instructions executed so far (HALT counts)
+    status      ready/running, HALTED, LIMIT or ENDED
+    limit       the step limit given by the user
+  Kept unchanged for the whole session:
+    program     list of parsed commands
+    labels      map from label name to instruction index
+    original    the original input tape, so Reset can rebuild the initial state
+
+LOADING AND VALIDATION (before anything runs)
+  fileReader.py reads the file; fileInputParse.py splits each line into an
+  optional label and a command, then checks every line with a per-command
+  rule (known command, correct operand count, one-character symbols, IF has
+  GOTO and a label), then checks that every GOTO/IF target label exists and
+  that no label is defined twice. Errors include the source line number.
+  Input tape and step limit are validated separately (no whitespace;
+  positive integer). Nothing executes unless all checks pass.
+
+EXECUTION
+  One step: if pc is past the last instruction, set status ENDED. Otherwise
+  fetch program[pc], advance pc, increase steps, then apply it:
+    WRITE s  tape[head] = s (replaces or erases with _, nothing shifts)
+    LEFT     head = max(0, head - 1)
+    RIGHT    head = head + 1 (tape grows with blanks if needed)
+    GOTO l   pc = labels[l]
+    IF s GOTO l   if tape[head] == s (exact, case-sensitive) then pc = labels[l]
+    HALT     status = HALTED
+  Run repeats Step while status is running and steps < limit. HALT is checked
+  as part of the step, so a HALT executed on step number "limit" ends as
+  HALTED, not LIMIT. If the limit is reached first, status = LIMIT.
+  Step and Run share the same single-step routine, which is why they must
+  produce the same final configuration.
+
+RESET
+  Rebuilds the tape from the original input, sets head, pc and steps to 0 and
+  status to ready. The program and labels are not reloaded.
+
+DISPLAY
+  The tape is shown from cell 0 to the last non-blank cell or the head,
+  with the head cell marked.

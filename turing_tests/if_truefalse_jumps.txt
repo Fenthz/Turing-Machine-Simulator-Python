@@ -1,0 +1,4 @@
+loop: IF 0 GOTO done
+RIGHT
+GOTO loop
+done: HALT

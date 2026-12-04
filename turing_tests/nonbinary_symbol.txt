@@ -1,0 +1,14 @@
+IF A GOTO bad
+IF a GOTO s1
+HALT
+s1: RIGHT
+IF a GOTO bad
+IF A GOTO s2
+HALT
+s2: RIGHT
+IF # GOTO s3
+HALT
+s3: WRITE @
+HALT
+bad: WRITE !
+HALT
