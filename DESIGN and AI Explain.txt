@@ -47,3 +47,10 @@ RESET
 DISPLAY
   The tape is shown from cell 0 to the last non-blank cell or the head,
   with the head cell marked.
+
+AI EXPLANATION:
+  Asked AI for any important syntax to use. I already figured out how I wanted my code to flow,
+  I wanted to use Match-cases, a linked-list type of system and so on. AI came in with guiding
+  and introducing new syntax that could help. I used the dictionary proposed by the AI.
+  Ai was used for figuring out how to do the specific syntax I wanted, how they interact with one 
+  another and fixing any syntax errors. The rest was made by me.
