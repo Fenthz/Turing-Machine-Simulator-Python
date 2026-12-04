@@ -1,0 +1,3 @@
+LEFT
+WRITE 1
+HALT

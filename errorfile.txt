@@ -1,2 +1,0 @@
-IF "0" GOTO end
-end: HALT
